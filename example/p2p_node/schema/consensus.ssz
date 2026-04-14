@@ -1,0 +1,32 @@
+include "external/+deps+consensus_spec/src/consensus/schema/consensus.ssz";
+
+namespace cubenet.types;
+
+alias NodeId = [uint8:32];
+alias Hash32 = [uint8:32];
+
+container ConsensusResult {
+    seq_number: uint64;
+    proposals: [consensus_spec.ssz_types.Proposal#s:0-4096];
+    timestamp: uint64;
+    random_seed: [uint8:0-32];
+    is_epoch_end: uint8;
+    is_synced: uint8;
+    epoch_number: uint32;
+}
+
+container StableBlockContent {
+    seq_number: uint64;
+    timestamp: uint64;
+    is_epoch_end: uint8;
+    epoch_number: uint32;
+    parent_hash: Hash32;
+    block_hash: Hash32;
+    added_validators: [NodeId:0-4096];
+    removed_validators: [NodeId:0-4096];
+}
+
+container HandleConsensusMessageRequest {
+    version: uint16;
+    consensus_msg     :consensus_spec.ssz_types.ConsensusMessage;
+}

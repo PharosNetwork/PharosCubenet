@@ -1,0 +1,70 @@
+@startuml
+scale 1
+
+class P2pNetwork {
+    .. public function ..
+    + RegisterMessageHandler(MessageHandlerFunc handler): bool
+    + Initialize(const std::string& config_path): bool
+    + InitializeWithContent(const std::string& config_str): bool
+    + Startup(): bool
+    + Shutdown(): bool
+    + UpdateNodeList(const std::vector<NodeDetail>& add_nodes,const std::vector<NodeDetail>& remove_nodes, KadKeyPrefix kad_prefix = DefaultKadKeyPrefix): bool
+    + AddNetwork(KadKeyPrefix kad_prefix, const std::vector<NodeDetail>& seeds): bool
+    + RemoveNetwork(KadKeyPrefix kad_prefix): bool
+    + BroadcastMessage(KadKeyPrefix dest_prefix, std::shared_ptr<bytes> msg, const std::vector<bytes>& address_list = {}): bool
+    + SendMessage(KadKeyPrefix dest_prefix, const bytes& address, std::shared_ptr<bytes> msg): bool
+    + SendDirectMessage(KadKeyPrefix dest_prefix, const bytes& address, std::shared_ptr<bytes> msg): bool
+    + QueryNetworkInfo(CubeInfo& cube_info): bool
+
+    .. private members ..
+    p2p_network_impl_: P2pNetworkImplPtr
+}
+
+class P2pNetworkImpl {
+    .. public function ..
+    + RegisterMessageHandler(MessageHandlerFunc handler): bool
+    + Initialize(const std::string& config_path): bool
+    + InitializeWithContent(const std::string& config_str): bool
+    + Startup(): bool
+    + Shutdown(): bool
+    + UpdateNodeList(const std::vector<NodeDetail>& add_nodes, const std::vector<NodeDetail>& remove_nodes, KadKeyPrefix kad_prefix): bool
+    + AddNetwork(KadKeyPrefix kad_key, const std::vector<NodeDetail>& seeds): bool
+    + RemoveNetwork(KadKeyPrefix kad_key): bool
+    + BroadcastMessage(KadKeyPrefix dest_prefix, std::shared_ptr<bytes> msg, const std::vector<bytes>& address_list = {}): bool
+    + SendMessage(KadKeyPrefix dest_prefix, const bytes& address, std::shared_ptr<bytes> msg): bool
+    + SendDirectMessage(KadKeyPrefix dest_prefix, const bytes& address, std::shared_ptr<bytes> msg): bool
+    + VerifyNetworkAccess(const std::string& nid, const std::string& pubkey): bool
+    + QueryNetworkInfo(CubeInfo& cube_info): bool
+
+    .. protected function ..
+    # HandleP2pNetworkMessage(std::shared_ptr<DeliverSession> session, const std::shared_ptr<types::TransportMessage>& message): void
+    # Initialize(bp::ptree config_root): bool
+
+    .. private members ..
+    - root_kad_key_: KadKeyPtr
+    - global_host_: GlobalHostPtr
+    - message_handler_: MessageHandlerManagerPtr
+    - network_manager_: NeighborTableManagerPtr
+    - transport_: TransportPtr
+    - p2p_handler_: MessageHandlerFunc
+    - gossip_: GossipCorePtr
+}
+
+class Transport {
+    .. xxx ...
+}
+
+class GossipCore {
+    .. xxx ..
+}
+
+class NeighborTableManager {
+    .. xxx ..
+}
+
+P2pNetwork "1" o-- "1" P2pNetworkImpl
+P2pNetworkImpl "1" o-- "1" Transport
+P2pNetworkImpl "1" o-- "1" GossipCore
+P2pNetworkImpl "1" o-- "1" NeighborTableManager
+
+@enduml

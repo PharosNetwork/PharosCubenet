@@ -1,0 +1,32 @@
+{
+  "block_info": {
+    "current_block_height": 0,
+    "current_stable_ts": 0
+  },
+  "state_info": {
+    "current_state": {
+      "consensus_nodes": []
+    },
+    "history_state": {
+      "0": {
+        "consensus_nodes": []
+      }
+    }
+  },
+  "meta": {
+    "transaction": {
+      "send_thread_count": 1,
+      "circle_interval": 200
+    },
+    "proposal": {
+      "circle_interval": 100
+    },
+    "broadcast_block_height": {
+      "circle_interval": 10000
+    },
+    "sync_block_height": {
+      "circle_interval": 2000
+    },
+    "handle_map_msg_timer_interval": 5000
+  }
+}

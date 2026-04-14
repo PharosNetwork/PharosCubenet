@@ -1,0 +1,12 @@
+# (C) 2016-2026 Ant Digital Technologies Co.,Ltd.
+# SPDX-License-Identifier: Apache-2.0
+
+DEFAULT_XNETWORK_ID = 0
+DEFAULT_PACKAGE_SIZE = 300
+DEFAULT_SEND_TIMES = 1
+
+LOG_BACKUP_COUNT = 5
+LOG_MAX_BYTES = 1024 * 1024 * 10
+LOG_FILE = 'logs/integration.log'
+
+ASSERT_EXCEPTION = 1

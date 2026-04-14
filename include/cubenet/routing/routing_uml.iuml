@@ -1,0 +1,146 @@
+@startuml
+scale 1
+
+abstract class NeighborTable
+class NeighborTable {
+    .. pure protected function ..
+    {abstract} void Bootstrap()
+    {abstract} bool AddNode(const NodeInfoPtr& ninfo)
+    {abstract} bool RemoveNode(const NodeInfoPtr& ninfo)
+    {abstract} void FindNode()
+    {abstract} void PingNode()
+}
+
+abstract class NeighborTableImpl
+class NeighborTableImpl {
+    .. pure public function ..
+    {abstract} bool Initialize(const std::vector<NodeDetail>& boot_seeds)
+    {abstract} bool Startup()
+    {abstract} bool Shutdown()
+    {abstract} void HandleBootstrapJoinRequest(const std::shared_ptr<DeliverSession>& session, const std::shared_ptr<types::TransportMessage>& message)
+    {abstract} void HandleBootstrapJoinResponse(const std::shared_ptr<DeliverSession>& session, const std::shared_ptr<types::TransportMessage>& message)
+    {abstract} void HandleFindNodeRequest(const std::shared_ptr<DeliverSession>& session, const std::shared_ptr<types::TransportMessage>& message)
+    {abstract} void HandleFindNodeResponse(const std::shared_ptr<DeliverSession>& session, const std::shared_ptr<types::TransportMessage>& message)
+    {abstract} void HandlePingNode(const std::shared_ptr<DeliverSession>& session, const std::shared_ptr<types::TransportMessage>& message)
+    {abstract} void HandlePongNode(const std::shared_ptr<DeliverSession>& session, const std::shared_ptr<types::TransportMessage>& message)
+    {abstract} void HandleRoutingExchangeMessage(const std::shared_ptr<DeliverSession>& session, const std::shared_ptr<types::TransportMessage>& message)
+    {abstract} HostNodeInfoPtr GetHostNodeInfo() const = 0;
+    {abstract} bool SendMessage(KadKey dest_node, std::shared_ptr<bytes> msg, uint32_t raw_data_type)
+    {abstract} bool SendDirectMessage(KadKey dest_node, std::shared_ptr<bytes> msg, uint32_t raw_data_type)
+    {abstract} bool BroadcastMessage(KadKeyPrefix dest_prefix, std::shared_ptr<bytes> msg, uint32_t raw_data_type, const std::vector<KadKey>& dest_node_list)
+    {abstract} bool SendToClosestNode(const std::shared_ptr<types::TransportMessage>& message)
+    {abstract} std::vector<NodeInfoPtr> GetAllNeighbor() const
+    {abstract} uint32_t GetNeighborSize() const
+    {abstract} std::vector<NodeInfoPtr> GetRandomNeighbor(uint32_t number_to_get) const
+    {abstract} std::vector<NodeInfoPtr> GetDijkstraSubNeighbor(const std::string& from)
+    {abstract} bool UpdateNodeList(const std::vector<NodeDetail>& add_nodes, const std::vector<NodeDetail>& remove_nodes)
+    {abstract} NodeInfoPtr QueryNode(const std::string& xid, bool use_xid = true)
+    {abstract} bool CheckAllowNode(const std::string& nid, const std::string& pub_key)
+
+}
+
+class Transport {
+    .. xxx ..
+}
+
+class CubemliaTable {
+    .. protected function ..
+    # PickRandomNode() const: NodeInfoPtr
+    # PickRandomNodes(uint32_t node_size) const: std::vector<NodeInfoPtr> 
+    # SendBootstrapJoinMessage(std::shared_ptr<DeliverSession> session, const NodeInfoPtr& node_info): bool
+    # SendFindNodeMessage(const NodeInfoPtr& node_info, uint32_t node_size): bool
+    # AddPingNode(const NodeInfoPtr& node_info): bool
+    # RemovePingNode(const NodeInfoPtr& node_info): bool
+    # UpdateRoutingTable(): void
+    # SendWholeRoutingMessage(): bool
+    # SendDelNodeRoutingMessage(const std::vector<NodeInfoPtr>& node_info_list): bool
+    # SendAddNodeRoutingMessage(const std::vector<NodeInfoPtr>& node_info_list): bool
+    # QueryNextRouteNode(const NodeInfoPtr& node_info): NodeInfoPtr 
+    # QueryNextRouteNode(const std::string& xid): NodeInfoPtr
+    # AddFoundNodeToBloomfilter(std::shared_ptr<BloomFilter> filter): void
+    # RecalculateRouting(): void
+
+    .. private members ..
+    - host_node_info_: HostNodeInfoPtr
+    - transport_: TransportPtr 
+    - routing_strategy_: std::unique_ptr<RoutingStrategy>
+    - boot_seeds_: std::vector<NodeDetail>
+    - nodes_map_: std::map<std::string, NodeInfoPtr>
+    - wait_ping_nodes_map_: std::map<std::string, NodeInfoPtr>
+    - allow_nodes_map_: std::map<std::string, NodeDetail>
+}
+
+class DijkstraShortestPath {
+    .. public function ..
+    + ShortestPath(const Vertex &from_node, RoutePathMap &routes) const: void
+    + PrintDijkstraTable() const: void
+    + UpdateDijkstraTable(const DijkstraTableMap &whole_route_info): bool
+    + AddVertexWeightPath(const WeightPath &pw, bool check_blacklist = true): bool
+    + AddVertexWeightPathCore(const WeightPath &pw): bool
+    + RemoveVertexWeightPath(const WeightPath &pw): bool
+    + RemoveVertexWeightPathCore(const WeightPath &pw): bool
+    + GetDijkstraTable() const: const DijkstraTableMap
+    + GetLimitMap() const: const LimitMap&
+    + NodeSize(): uint32_t
+    + GetAllNetNodes() const: std::vector<std::string>
+    + CheckLimitList(const WeightPath &pw): bool
+    + CheckLimitList(const std::string &from_node, const std::string &to_node): bool
+
+    .. private members ..
+    - dijkstra_table_: DijkstraTableMap
+    - limit_list_: LimitMap
+}
+
+class RoutingStrategy {
+    .. public function ..
+    + RecalculateRouting(): void
+    + UpdateRoutePath(DijkstraTableMap &whole_route_info): void
+    + AddNode(const std::string &from_node, const std::string &to_node): void
+    + AddNode(const WeightPath &pw): void
+    + RemoveNode(const std::string &from_node, const std::string &to_node): void
+    + RemoveNode(const WeightPath &pw): void
+    + QueryWholeRoutePath(const std::string &to): std::vector<std::string>
+    + QueryNextRoutePath(const std::string &to): std::string
+    + QuerySubNodes(const std::string& from): std::vector<std::string>
+
+    .. private function ..
+    - host_id_: std::string
+    - new_update_: std::atomic<bool>
+    - route_path_map_: RoutePathMap
+    - floyd_route_path_map_: FloydRoutePathMap
+}
+
+class NeighborTableManager {
+    .. public function ..
+    + AddNeighborTable(const std::string& kadkey_prefix, const std::shared_ptr<NeighborTableImpl>& neighbor_table): bool
+    + RemoveNeighborTable(const std::string& kadkey_prefix): bool
+    + GetNeighborTable(const std::string& kadkey_prefix) const: std::shared_ptr<NeighborTableImpl>
+    + RemoveAllNeighborTable(): bool
+    + GetAllNeighborTable() const: std::vector<std::shared_ptr<NeighborTableImpl>>
+    + AddInnerHandler(): void
+    + RegisterMessageHandler(uint32_t message_type, HandlerProc callback): bool
+    + HandleBootstrapJoinRequest(const std::shared_ptr<DeliverSession>& session, const std::shared_ptr<types::TransportMessage>& message): void
+    + HandleBootstrapJoinResponse(const std::shared_ptr<DeliverSession>& session, const std::shared_ptr<types::TransportMessage>& message): void
+    + HandleFindNodeRequest(const std::shared_ptr<DeliverSession>& session, const std::shared_ptr<types::TransportMessage>& message): void
+    + HandleFindNodeResponse(const std::shared_ptr<DeliverSession>& session, const std::shared_ptr<types::TransportMessage>& message): void
+    + HandlePingNode(const std::shared_ptr<DeliverSession>& session, const std::shared_ptr<types::TransportMessage>& message): void
+    + HandlePongNode(const std::shared_ptr<DeliverSession>& session, const std::shared_ptr<types::TransportMessage>& message): void
+    + HandleRoutingExchangeMessage(const std::shared_ptr<DeliverSession>& session, const std::shared_ptr<types::TransportMessage>& message): void
+
+    .. private function ..
+    - message_handler_: std::shared_ptr<MessageHandlerManager>
+    - neighbor_table_map_: std::map<std::string, std::shared_ptr<NeighborTableImpl>> 
+}
+
+
+NeighborTable <|-- NeighborTableImpl
+class CubemliaTable implements NeighborTableImpl
+
+DijkstraShortestPath <|-- RoutingStrategy
+CubemliaTable "1" o-- "1" Transport
+CubemliaTable "1" o-- "1" RoutingStrategy 
+
+NeighborTableManager "1" o-- "*" NeighborTableImpl : contain multi-neighbortable * >
+
+
+@enduml

@@ -1,0 +1,59 @@
+@startuml
+scale 1
+
+abstract class CubeBroadastInterface
+class CubeBroadastInterface {
+    .. pure virtual function ..
+    {abstract} bool BroadcastMessage(KadKeyPrefix dest_prefix, std::shared_ptr<bytes> msg, uint32_t raw_data_type, std::vector<KadKey> dest_node_list)
+    {abstract} bool BroadcastMessage(std::shared_ptr<DeliverSession> session, const std::shared_ptr<types::TransportMessage>& message, const std::shared_ptr<BloomFilter>& bloom_filter)
+}
+
+class CubeBroadastImpl {
+    .. public function ..
+    + BroadcastMessage(KadKeyPrefix dest_prefix, std::shared_ptr<bytes> msg, uint32_t raw_data_type, std::vector<KadKey> dest_node_list): bool
+    + BroadcastMessage(std::shared_ptr<DeliverSession> session, const std::shared_ptr<types::TransportMessage>& message, const std::shared_ptr<BloomFilter>& bloom_filter): bool
+}
+
+class SimpleBroadcast {
+    .. public function ..
+    + BroadcastMessage(KadKeyPrefix dest_prefix, std::shared_ptr<bytes> msg, uint32_t raw_data_type, std::vector<KadKey> dest_node_list): bool
+    + BroadcastMessage(std::shared_ptr<DeliverSession> session, const std::shared_ptr<types::TransportMessage>& message, const std::shared_ptr<BloomFilter>& bloom_filter): bool
+
+    .. private memebrs ..
+    - gossip_type_: GossipType
+    - network_manager_: NeighborTableManagerPtr
+    - transport_: TransportPtr
+}
+
+
+class NeighborTableManager {
+    .. xxx ...
+}
+
+
+class GossipCore {
+    .. public function ..
+    + BroadcastMessage(KadKeyPrefix dest_prefix, std::shared_ptr<bytes> msg, uint32_t raw_data_type, std::vector<KadKey> dest_node_list): bool
+    + BroadcastMessage(std::shared_ptr<DeliverSession> session, const std::shared_ptr<types::TransportMessage>& message, const std::shared_ptr<BloomFilter>& bloom_filter): bool
+    + FilterMessage(const std::shared_ptr<types::TransportMessage>& message, std::shared_ptr<BloomFilter>& bloom_filter): bool
+    + Initialize(): bool
+    + Startup(): bool
+    + Shutdown(): bool
+
+    .. private members ..
+    NeighborTableManagerPtr network_manager_{nullptr};
+    TransportPtr transport_{nullptr};
+    CubeBroadastImplPtr simple_broadcast_{nullptr};
+    CubeBroadastImplPtr dijkstra_broadcast_{nullptr};
+    CubeBroadastImplPtr mst_broadcast_{nullptr};
+    GossipFilterPtr gossip_filter_{nullptr};
+}
+
+class CubeBroadastImpl implements CubeBroadastInterface
+CubeBroadastImpl <|-- SimpleBroadcast
+GossipCore "1" o-- NeighborTableManager : contain 1 >
+GossipCore "1" o-- Transport : contain 1 >
+GossipCore "1" o-- SimpleBroadcast : contain 1 >
+
+
+@enduml

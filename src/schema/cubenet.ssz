@@ -1,0 +1,224 @@
+namespace cubenet.types;
+
+// ProtoBloomFilter
+container SszBloomFilter {
+    salt:          [uint32];
+    bit_table:     [uint32];
+    salt_count: uint32;
+    table_size: uint64;
+    projected_element_count: uint64;
+    inserted_element_count: uint64;
+    random_seed: uint64;
+    desired_false_positive_probability: [byte];  // double
+}
+
+container NodeEndPoint {
+    ip:           [byte];
+    port:         uint32;
+    protocol:     uint32;
+    address_type: uint32;
+    signature:    [byte](version_after: 1);  // Signature for this endpoint (for dual-confirmation mechanism)
+}
+
+container NodeDetail {
+    xid:           [byte];
+    endpoints:     [NodeEndPoint#s];
+    score:         uint32;
+    version:       [byte];
+    pubkey:        [byte](version_after: 1);  // Public key for signature verification (dual-confirmation mechanism)
+}
+
+container PreHandshakePayload {
+    app_version: [byte];    // such as 2.1
+    spec_version: uint32;   // such as 1
+    reserved1: [byte];
+}
+
+container TransportHandshake {
+    nid:       [byte];
+    pubkey:    [byte];
+    sig:       [byte];
+    priority:  uint32;
+    network_id: uint64;
+    reserved1: [byte];
+    reserved2: [byte];
+    reserved3: [byte];
+}
+
+container NoiseHandshakePayload {
+    nid: [byte];
+    pubkey: [byte];
+    sig: [byte];
+    priority: uint32;
+    network_id: uint64;
+    reserved1: [byte];
+    reserved2: [byte];
+    reserved3: [byte];
+}
+
+container TransportHeartBeat {
+    seq:       uint64;
+}
+
+container TransportHeartBeatReq {
+    send_time:       uint64;
+}
+
+container TransportHeartBeatRsp {
+    send_time:       uint64;
+    // t23:             uint32;
+}
+
+container BootstrapRequestMessage {
+    node:       NodeDetail;
+}
+
+container BootstrapResponseMessage {
+    node:       NodeDetail#s;
+    table_full: uint32; // bool
+}
+
+container FindNodeRequestMessage {
+    node_size:       uint32;
+    bloom_filter:    SszBloomFilter#s;
+}
+
+container FindNodeResponseMessage {
+    nodes:       [NodeDetail#s];
+}
+
+container PingNodeMessage {
+    node:    NodeDetail#s;
+    timestamp: uint64;
+}
+
+
+container PongNodeMessage {
+    node:    NodeDetail#s;
+    accept:  uint8;  // None 0,Accept 1,Deny 2
+    timestamp: uint64(version_after: 1);  // For endpoint signature verification (dual-confirmation mechanism)
+}
+
+container DropNodeMessage {
+    node:    NodeDetail#s;
+    timestamp: uint64;
+}
+
+container NeighborCheckReqMessage {
+    timestamp: uint64;
+    reserved1: [byte];
+    reserved2: [byte];
+}
+
+container NeighborCheckResMessage {
+    neighbor_flag: uint32;
+    timestamp: uint64;
+    reserved1: [byte];
+    reserved2: [byte];
+}
+
+// ProtoWeightPath
+container SszWeightPath {
+    from_node:          [byte];
+    to_node:            [byte];
+    weight:             [byte];  // float
+    timestamp:          uint64;
+    rtt:                [byte];  // float
+    from_node_sig:      [byte](version_after: 1);  // Signature from from_node (for dual-confirmation mechanism)
+    to_node_sig:        [byte](version_after: 1);  // Signature from to_node (for dual-confirmation mechanism)
+}
+
+// ProtoWeightPathList
+container SszWeightPathList {
+    wp_list:    [SszWeightPath#s];
+}
+
+container WpMapEntry {
+    key:        [byte];
+    value:      SszWeightPathList;
+}
+
+container SszDijkstraTableMap {
+    wp_map: [WpMapEntry#s]#s;
+}
+
+// ProtoProtoRoutingExchangeHashRspMessage
+container SszRoutingExchangeHashRspMessage {
+    djk_map_hash: [byte];
+}
+
+// ProtoRoutingExchangeDelNodeMessage
+container SszRoutingExchangeDelNodeMessage {
+    del_pw: [SszWeightPath#s];
+}
+
+
+// ProtoRoutingExchangeSyncMessage
+container SszRoutingExchangeSyncMessage {
+    djk_map: SszDijkstraTableMap#s;
+    limit_list: [SszWeightPath#s];
+}
+
+// ProtoRoutingExchangeAddNodeMessage
+container SszRoutingExchangeAddNodeMessage {
+    add_pw: [SszWeightPath#s];
+}
+
+// ProtoGossip
+container SszGossip {
+    gossip_type: uint32;
+    dest_node_list: [[byte]];
+    bloom_filter: SszBloomFilter#s;
+    msg_hash: uint32;
+}
+
+container AdminMessage {
+    src_node: [byte];
+    dest_node: [byte];
+    task_id: [byte];
+    p2p_network: [byte];
+    msg: [byte];
+    xnetwork_id: uint32;
+    msg_type: uint32;
+    msg_id: uint32;
+    owd: uint32;
+    is_broadcast: uint32;
+    timestamp: uint64;
+}
+
+// ProtoProtoRoutingExchangeHashReqMessage
+container SszRoutingExchangeHashReqMessage {
+    temp: uint8;
+}
+
+container TransportMessage {
+    src_node: [byte];
+    dest_node: [byte];
+    msg: [byte];
+    msg_type: uint32;
+    msg_id: uint32;
+    kadkey_prefix: [byte];
+    hop_num: uint32;
+    gossip: SszGossip#s;
+    priority: uint32;
+    send_time: uint32;
+    func_queue_end_time: uint32;
+    send_packet_queue_end_time: uint32;
+    asio_handler_end_time: uint32;
+    unicast_type: uint32;
+    reserved1: [byte];
+    reserved2: [byte];
+}
+
+container P2pContextMessage {
+    trace_id: uint64;
+    block_height: uint64;
+    consensus_round: uint64;
+    priority: uint32;
+    reserved1: ^[byte];
+    reserved2: ^[byte];
+    reserved3: ^[uint32];
+    reserved4: ^[uint32];
+    reserved5: ^[uint64];
+    reserved6: ^[uint64];
+}

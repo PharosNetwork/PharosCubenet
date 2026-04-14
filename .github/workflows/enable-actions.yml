@@ -1,0 +1,7 @@
+name: Enable Actions
+on: workflow_dispatch
+jobs:
+  enable:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Actions is now enabled for this repo."

@@ -1,0 +1,295 @@
+@startuml
+scale 1
+
+
+class TCPServer {
+    .. public static function ..
+    {static} std::shared_ptr<TCPServer> CreateTCPServer(std::shared_ptr<IoContext> service, std::shared_ptr<NetAcceptEventHandler> handler, std::shared_ptr<IoCtxThreadGroup> io_group = nullptr)
+
+    .. public function ..
+    + Initialize(const std::string& host, uint32_t port, const ChannelOption& channel_option): bool
+    + Run(): void
+    + ShutDown(): void
+    + CreateChannel(const TcpEndpoint& endpoint, std::shared_ptr<IoContext> service): std::shared_ptr<Channel>
+    + CreateChannel(const std::string& domain, std::shared_ptr<IoContext> service): std::shared_ptr<Channel>
+
+    .. protected function ..
+    # HandleAccept(const boost::system::error_code& error, std::shared_ptr<TcpSocket> socket): void
+    # HandleConnect(const boost::system::error_code& error, const std::shared_ptr<Channel>& channel, NetworkType type): void
+    # Listen(): void
+
+    .. protected members ..
+    # acc_: std::shared_ptr<boost::asio::ip::tcp::acceptor>
+
+    .. private members ..
+    -  handler_: std::shared_ptr<NetAcceptEventHandler>
+}
+
+class TLSServer {
+    .. public static function ..
+    {static} std::shared_ptr<TLSServer> CreateTLSServer(std::shared_ptr<boost::asio::io_context> service, std::shared_ptr<NetAcceptEventHandler> handler, std::shared_ptr<IoCtxThreadGroup> io_group = nullptr);
+
+    .. public function ..
+    + Initialize(const std::string& host, uint32_t port, const ChannelOption& channel_option, const SSLOption& option, const CertVerifyOption& cert_option, bool auth_client = true): bool
+}
+
+class ServerInfo {
+    .. public members ..
+    + protocol_: uint32_t
+    + tcp_server_: std::shared_ptr<TCPServer>
+}
+
+
+abstract class Channel
+class Channel {
+    .. public static function ..
+    {static} std::shared_ptr<Channel> CreateTCPChannel(Type type, const TcpEndpoint& endpoint, const std::shared_ptr<TcpSocket>& socket, const ChannelOption& channel_option)
+    {static} std::shared_ptr<Channel> CreateTCPChannel(const std::string& domain, const std::shared_ptr<TcpSocket>& socket, const ChannelOption& channel_option)
+    {static} std::shared_ptr<Channel> CreateSSLChannel(Type type, const TcpEndpoint& endpoint, const std::shared_ptr<SslSocket>& socket, const ChannelOption& channel_option)
+    {static} std::shared_ptr<Channel> CreateSSLChannel(const std::string& domain, const std::shared_ptr<SslSocket>& socket, const ChannelOption& channel_option)
+
+    .. public pure virtual function ..
+    {abstract} int Connect(ConnectHandler handler)
+    {abstract} void Disconnect()
+    {abstract} int Write(std::shared_ptr<bytes> msg, uint32_t cmdid = -1, uint32_t seq = -1)
+    {abstract} void AsyncWaitError(WaitHandler handler)
+    {abstract} void AsyncWaitRead(ReadHandler handler)
+    {abstract} void AsyncWaitRead(HttpReadHandler handler)
+    {abstract} bytes GetPeerCertSerialNumber()
+    {abstract} bytes GetPeerCertPubkey()
+    {abstract} bool RunninginExecutorThread()
+    {abstract} void Post(VoidFunctor func)
+    {abstract} const TcpEndpoint& GetRemoteAddr() const
+    {abstract} const TcpEndpoint& GetLocalAddr() const
+  
+    .. private member ..
+    - status_: std::atomic<Status>
+    - type_: Type
+    - id_: uint64_t
+}
+
+class TCPChannel {
+    .. protected function ..
+    TCPChannel(Channel::Type type, const TcpEndpoint& remote_endpoint, const std::shared_ptr<TcpSocket>& socket, const ChannelOption& channel_option)
+    TCPChannel(const std::string& domain, const std::shared_ptr<TcpSocket>& socket, const ChannelOption& channel_option)
+    # ReadSome(const boost::asio::mutable_buffer& buf, TCPChannel::ReadSomeHandler h): void
+    # WriteSome(const boost::asio::const_buffer& buf, TCPChannel::WriteSomeHandler h): void
+    # AsyncWrite(std::shared_ptr<bytes> msg, uint32_t offset): void
+    # HandleWrite(const boost::system::error_code& error_code, size_t bytes_transferred, const std::shared_ptr<bytes>& msg): void
+    # AsyncRead(Channel::ReadHandler): void
+
+    .. private member ..
+    - socket_: std::shared_ptr<TcpSocket>
+    - head_: PacketHead
+    - read_buffer_: bytes
+    - write_buffer_: std::queue<std::shared_ptr<bytes>>
+}
+
+
+class SSLChannel {
+    .. public static member ..
+    {static} bool InitSSLOptionForContext(const SSLOption& option, boost::asio::ssl::context* ctx)
+    {static} bool InitSSLContext(const SSLOption& option, const CertVerifyOption& cert_option, boost::asio::ssl::context* ctx, bool auth_client)
+    {static} bool InitClientSSLContext(const SSLOption& option, boost::asio::ssl::context* ctx)
+    {static} void OutputSslError(const boost::system::error_code& err)
+    {static} bool ReadCrlFile(std::string crl_file, std::set<std::string>& revoke_number)
+    {static} bool VerifyCertCnPrefix(X509* cert, std::string cn_prefix)
+    {static} bool VerifyCertSubjectRegex(X509* cert, std::string cn_regex, std::string ou_regex)
+    {static} bool UpdateVerifyCallback(boost::asio::ssl::context* ctx, std::set<std::string> revoke_number_set, const CertVerifyOption& cert_option)
+
+    .. private member ..
+    - ssl_socket_: std::shared_ptr<SslSocket>
+}
+
+
+abstract class Session
+class Session {
+    .. public pure virtual function ..
+    {abstract} void HandShake(HandShakeMessage& msg, std::shared_ptr<NetEventHandler> handler)
+    {abstract} void HandShake(std::shared_ptr<bytes> handshake_msg, std::shared_ptr<NetEventHandler> handler)
+    {abstract} void HandShake(std::shared_ptr<NetEventHandler> handler)
+
+    .. public function ..
+    + WriteMessage(std::shared_ptr<bytes> msg, uint32_t cmdid, uint32_t seq = -1): int
+    + AsyncWaitError(std::shared_ptr<NetEventHandler> handler): void
+    + AsyncWaitMessage(std::shared_ptr<NetEventHandler> handler): void
+    + AsyncWaitHandShake(HandShakeWaitHandler handler): void
+    + Destroy(): void
+    + IsHandshaked(): bool
+    + SetHandshaked(bool shaked): void
+
+
+    .. protected function ..
+    # Session(std::shared_ptr<Channel> channel, NetworkType type)
+    # AsyncWaitRead(std::shared_ptr<NetEventHandler> handler): void
+
+    .. private member ..
+    - handshaked_: std::atomic_bool
+    - session_id_: SessionId
+    - channel_: std::shared_ptr<Channel>
+    - type_: NetworkType
+}
+
+
+
+abstract class DeliverSession
+class DeliverSession {
+    .. public function ..
+    + SetDeliver(std::shared_ptr<Deliver> deliver): void
+    + GetDeliver(): std::shared_ptr<Deliver>
+
+    .. private function ..
+    - deliver_: std::weak_ptr<Deliver>
+}
+
+
+
+class NodeSession {
+    .. public static function ..
+    {static} std::shared_ptr<NodeSession> CreateInstance(std::shared_ptr<Channel> channel, NetworkType type)
+
+    .. public function ..
+   + SetNid(const std::string& nid): void
+   + GetNid(): const std::string&
+   + UpdateActiveTime(): void
+
+   .. private member ..
+   - remote_nid_: std::string
+   - last_keep_alive_time_: std::chrono::steady_clock::time_point
+}
+
+
+
+abstract class NetEventHandler
+class NetEventHandler {
+   .. pure virtual function ..
+    {abstract} void OnMessage(std::shared_ptr<Session> session, const Packet& packet)
+    {abstract} void OnMessage(std::shared_ptr<Session> session, std::shared_ptr<Message> msg)
+    {abstract} std::shared_ptr<Session> OnConnect(std::shared_ptr<Channel> channel, NetworkType type)
+    {abstract} void OnError(std::shared_ptr<Session> session)
+    {abstract} void OnHandShake(std::shared_ptr<Session> session, const Packet& packet)
+}
+
+class Deliver {
+    .. public static function ..
+    {static} std::shared_ptr<Deliver> CreateInstance(std::shared_ptr<Transport> transport)
+
+    .. public function ..
+    + Connect(const NodeInfoPtr& remote_node): void
+    + SendMessage(const NodeInfoPtr& remote_node, std::shared_ptr<bytes> msg, uint32_t type, uint32_t msg_id): bool
+    + AddSession(std::shared_ptr<DeliverSession> session): bool
+    + UpdateSession(NetworkType type, std::shared_ptr<DeliverSession> session): void
+    + RemoveSession(std::shared_ptr<DeliverSession> session): void
+    + GetSession(const NodeInfoPtr& node): std::shared_ptr<DeliverSession>
+    + GetSession(NetworkType type): std::shared_ptr<DeliverSession>
+    + GetSession(): std::shared_ptr<DeliverSession>
+    + GetSessionSize() const: uint32_t
+    + GetAllSession() const: std::vector<std::shared_ptr<DeliverSession>>
+    + GetTransport() const: std::shared_ptr<Transport>
+
+    .. private function ..
+    - Deliver(std::shared_ptr<Transport> transport)
+
+    .. private members ..
+    - session_list_: std::vector<std::shared_ptr<DeliverSession>>
+    - transport_: std::weak_ptr<Transport>
+}
+
+abstract class NetAcceptEventHandler
+class NetAcceptEventHandler {
+    {abstract} std::shared_ptr<Session> OnConnect(std::shared_ptr<Channel> channel, NetworkType type)
+}
+
+abstract class Transport
+class Transport {
+    .. pure virtual function ..
+    {abstract} bool Initialize(boost::property_tree::ptree p2p_root)
+    {abstract} bool Startup()
+    {abstract} bool Shutdown()
+    {abstract} DeliverPtr GetDeliver(const std::string& nid)
+    {abstract} void RegisterHeartbeatFailedCallback(const std::string& name, OfflineCallback cb)
+    {abstract} void RegisterVerifyNetworkAccessCallback(OnVerifyNetworkAccessCallback cb)
+    {abstract} std::vector<NodeEndPoint> GetNodeEndPoints() const
+
+    .. public static function ..
+    {static} std::shared_ptr<Deliver> CreateDeliverInstance(std::shared_ptr<Transport> transport)
+}
+
+
+
+class TransportImpl {
+    .. public function ..
+    +  TransportImpl(const std::shared_ptr<MessageHandlerManager>& message_handler, const std::shared_ptr<GlobalHost>& global_host); 
+    + OnVerifyNetworkAccess(const std::string& nid, const bytes& pubkey): bool
+
+    .. protected function ..
+    # OnConnect(std::shared_ptr<Channel> channel, NetworkType type): std::shared_ptr<Session>
+    # RemoveDeliver(const std::string& nid): bool
+    # AddDeliver(const std::string& nid, DeliverPtr deliver): bool
+    # HeartBeat(): void
+    # IdleSessionCheck(): void
+    # OnCheckConn(): void
+
+    .. private function ..
+    - ConfigSSLOption(const boost::property_tree::ptree& options, std::string& key_file_str, std::string& key_passwd): void
+    - InitCertVerifyOption(boost::property_tree::ptree config_root, CertVerifyOption& cert_option): bool
+    - CreateTcpServer(const NodeEndPoint& np, ChannelOption& channel_option): bool
+    - CreateTlsServer(const NodeEndPoint& np, ChannelOption& channel_option, SSLOption& server_option, CertVerifyOption& cert_option): bool
+    - CreateTlsServer(const NodeEndPoint& np, ChannelOption& channel_option, SSLOption& server_option, CertVerifyOption& cert_option): bool
+    - GetServer(NetworkType type) const: std::shared_ptr<TCPServer>
+
+    .. private member ..
+    - node_endpoints_: std::vector<NodeEndPoint>
+    - message_handler_: std::shared_ptr<MessageHandlerManager>
+    - global_host_: std::shared_ptr<GlobalHost>
+    - servers_: std::vector<ServerInfo>
+    - deliver_map_: std::map<std::string, DeliverPtr>
+}
+
+together {
+    class Channel
+    class TCPChannel
+    class SSLChannel
+    class Session
+    class DeliverSession
+    class NodeSession
+    class TCPServer
+    class TLSServer
+}
+
+
+
+together {
+    class NetEventHandler 
+    class Deliver
+}
+
+
+together {
+    class NetAcceptEventHandler
+    class Transport
+    class TransportImpl
+}
+
+
+NetAcceptEventHandler <|-- Transport
+class TransportImpl implements Transport
+TransportImpl  "1" o-- "*" Deliver : contain multi-deliver * >
+TransportImpl  "1" o-- "*" ServerInfo : contain multi-server * >
+
+TCPServer "1" o-- "1" NetAcceptEventHandler : contain 1 >
+TCPServer <|-- TLSServer
+
+class TCPChannel implements Channel
+TCPChannel <|-- SSLChannel
+
+Session "1" o-- "1" Channel : contain 1 >
+Session <|-- DeliverSession 
+class NodeSession implements DeliverSession
+class Deliver implements NetEventHandler
+Deliver "1" o-- "*" DeliverSession : contail multi-protocol * >
+
+
+
+
+@enduml

@@ -1,0 +1,232 @@
+{
+  "case00": {
+    "path": "case00_p2p_network_create.py",
+    "order": 1,
+    "enable": false
+  },
+  "case01": {
+    "path": "case01_p2p_network_initialize.py",
+    "order": 2,
+    "enable": true
+  },
+  "case02": {
+    "path": "case02_p2p_network_startup.py",
+    "order": 3,
+    "enable": true
+  },
+  "case03": {
+    "path": "case03_send_unicast.py",
+    "order": 4,
+    "enable": true
+  },
+  "case04": {
+    "path": "case04_send_broadcast.py",
+    "order": 5,
+    "enable": true
+  },
+  "case05": {
+    "path": "case05_p2p_network_shutdown.py",
+    "order": 13,
+    "enable": false
+  },
+  "case06": {
+    "path": "case06_add_network.py",
+    "order": 6,
+    "enable": true
+  },
+  "case07": {
+    "path": "case07_remove_network.py",
+    "order": 12,
+    "enable": true
+  },
+  "case08": {
+    "path": "case08_add_node_list.py",
+    "order": 7,
+    "enable": true
+  },
+  "case09": {
+    "path": "case09_remove_node_list.py",
+    "order": 9,
+    "enable": true
+  },
+  "case10": {
+    "path": "case10_update_node_list.py",
+    "order": 10,
+    "enable": true
+  },
+  "case11": {
+    "path": "case11_subnet_unicast.py",
+    "order": 11,
+    "enable": true
+  },
+  "case12": {
+    "path": "case12_query_node.py",
+    "order": 12,
+    "enable": true
+  },
+  "case13": {
+    "path": "case13_p2p_network_initialize_set.py",
+    "order": 13,
+    "enable": false
+  },
+  "case14": {
+    "path": "case14_p2p_network_network_set.py",
+    "order": 14,
+    "enable": false
+  },
+  "case15": {
+    "path": "case15_nodes_set.py",
+    "order": 15,
+    "enable": false
+  },
+  "case16": {
+    "path": "case16_send_msg_set.py",
+    "order": 16,
+    "enable": false
+  },
+  "case17": {
+    "path": "case17_alidaba.py",
+    "order": 17,
+    "enable": false
+  },
+  "case18": {
+    "path": "case18_p2p_network_create_networks.py",
+    "order": 18,
+    "enable": false
+  },
+  "case19": {
+    "path": "case19_p2p_network_create_tasks.py",
+    "order": 18,
+    "enable": false
+  },
+  "case20": {
+    "path": "case20_p2p_network_create_networks_local.py",
+    "order": 18,
+    "enable": false
+  },
+  "case21": {
+    "path": "100_init_network.py",
+    "order": 18,
+    "enable": false
+  },
+  "case22": {
+    "path": "10_init_network.py",
+    "order": 18,
+    "enable": false
+  },
+  "case23": {
+    "path": "local_4_init_network.py",
+    "order": 18,
+    "enable": false
+  },
+  "case24": {
+    "path": "kata_64_init_network.py",
+    "order": 18,
+    "enable": false
+  },
+  "case25": {
+    "path": "case21_p2p_network_flow.py",
+    "order": 18,
+    "enable": false
+  },
+  "case26": {
+    "path": "case22_p2p_network_flow_send_msg.py",
+    "order": 18,
+    "enable": false
+  },
+  "case27": {
+    "path": "case23_p2p_network_local_flow.py",
+    "order": 18,
+    "enable": false
+  },
+  "case28": {
+    "path": "case24_p2p_test_send_msg_circle.py",
+    "order": 18,
+    "enable": false
+  },
+  "case29": {
+    "path": "case25_p2p_test_kata_win_send_msg_circle.py",
+    "order": 18,
+    "enable": false
+  },
+  "case30": {
+    "path": "case26_p2p_network_flow_1000node.py",
+    "order": 18,
+    "enable": false
+  },
+  "case31": {
+    "path": "case27_p2p_network_create_base_network.py",
+    "order": 18,
+    "enable": false
+  },
+  "case32": {
+    "path": "case28_p2p_network_create_add_nodes.py",
+    "order": 18,
+    "enable": false
+  },
+  "case33": {
+    "path": "case30_p2p_network_flow_chain_similar.py",
+    "order": 18,
+    "enable": false
+  },
+  "case34": {
+    "path": "case31_p2p_network_send_transaction_msg.py",
+    "order": 18,
+    "enable": false
+  },
+  "case35": {
+    "path": "case32_p2p_network_stop_send_transaction_msg.py",
+    "order": 18,
+    "enable": false
+  },
+  "case36": {
+    "path": "case35_p2p_network_flow_chain_similar.py",
+    "order": 18,
+    "enable": false
+  },
+  "case40": {
+    "path": "metric_init.py",
+    "order": 19,
+    "enable": false
+  },
+  "case41": {
+    "path": "case41_p2p_network_flow_chain_change_consensus.py",
+    "order": 20,
+    "enable": false
+  },
+  "case42": {
+    "path": "case42_p2p_network_send_transaction_msg_new.py",
+    "order": 20,
+    "enable": false
+  },
+  "case43": {
+    "path": "case43_p2p_network_send_transaction_msg_new_with_perf.py",
+    "order": 20,
+    "enable": false
+  },
+  "case44": {
+    "path": "case44_p2p_network_stop_send_transaction_msg_new.py",
+    "order": 18,
+    "enable": false
+  },
+  "case46": {
+    "path": "case46_p2p_network_use_default_config.py",
+    "order": 18,
+    "enable": false
+  },
+  "case100": {
+    "path": "case100_light_network_initialize.py",
+    "order": 100,
+    "enable": true
+  },
+  "case101": {
+    "path": "case101_light_network_request.py",
+    "order": 101,
+    "enable": true
+  },
+  "case110": {
+    "path": "case110_light_network_shutdown.py",
+    "order": 110,
+    "enable": true
+  }
+}

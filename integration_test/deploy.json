@@ -1,0 +1,21 @@
+{
+    "network_size": 4,
+    "deploy_path": "/data/p2p_node",
+    "cube_port": 19230,
+    "ansible": {
+        "ansible_ssh_pass": "123456",
+        "ansible_host_file": "./hosts",
+        "ansible_ssh_user": "root"
+    },
+    "servers": {
+        "ips": ["127.0.0.1"],
+        "ips_info": {},
+        "csv_path":""
+    },
+    "monitor": {
+        "cetina_remote_host": "",
+        "cetina_enable": false,
+        "cetina_remote_port": 80,
+        "cetina_job_name": "cubenet_tasks"
+    }
+}

@@ -1,0 +1,33 @@
+CubeNet
+Copyright 2016-2026 Ant Digital Technologies Co.,Ltd.
+
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+This product contains various third-party components under other open source licenses.
+This section summarizes those components and their licenses.
+
+1. Simple-Web-Server
+   Licensed under the MIT License.
+
+2. asio
+   Licensed under the Boost Software License.
+
+3. spdlog
+   Licensed under the MIT License.
+
+4. jsoncpp
+   Licensed under the MIT License or Public Domain.
+
+5. Microsoft Guidelines Support Library (GSL)
+   Licensed under the MIT License.
+
+6. outcome
+   Licensed under the Apache License, Version 2.0.
+
+7. cityhash
+   Licensed under the MIT License.

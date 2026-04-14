@@ -1,0 +1,87 @@
+{
+  "oss": {
+    "ossutil_url": "<OSS_URL>/ossutil64",
+    "ossutil_config_url": "<OSSUTIL_CONFIG_URL>",
+    "oss_bucket": "<OSS_BUCKET>",
+    "oss_path": "<OSS_PATH>",
+    "oss_protocol": "<OSS_PROTOCOL>"
+  },
+  "pypi": {
+    "mirror_url": "https://mirrors.aliyun.com/pypi/simple",
+    "tsinghua_mirror": "https://pypi.tuna.tsinghua.edu.cn/simple",
+    "pypi_mirror": "<PYPI_URL>"
+  },
+  "bazel": {
+    "remote_cache": "<BAZEL_CACHE_URL>",
+    "test_remote_cache": "<BAZEL_TEST_CACHE_URL>"
+  },
+  "citools": {
+    "sync_bazel_cache_url": "<OSS_URL>/citools/sync_bazel_local_cache.py",
+    "lcov_cobertura_url": "<OSS_URL>/citools/lcov_cobertura.py",
+    "sshbazel_url": "<CITOOLS_SSHBAZEL_URL>",
+    "rust_dependency_url": "<CITOOLS_RUST_DEPENDENCY_URL>",
+    "ossutil_url": "<CITOOLS_OSSUTIL_URL>",
+    "oss_bucket": "<CITOOLS_OSS_BUCKET>",
+    "ctest_path": "<CITOOLS_CTEST_PATH>",
+    "github_host_mapping": "<CITOOLS_GITHUB_HOST_MAPPING>"
+  },
+  "proxy": {
+    "http_proxy": "<HTTP_PROXY_URL>",
+    "https_proxy": "<HTTPS_PROXY_URL>",
+    "ftp_proxy": "<FTP_PROXY_URL>",
+    "no_proxy": "<NO_PROXY>",
+    "goproxy": "https://goproxy.cn,direct"
+  },
+  "cert": {
+    "password": "<CERT_PASSWORD>",
+    "subj_c": "<CERT_SUBJ_C>",
+    "subj_st": "<CERT_SUBJ_ST>",
+    "subj_l": "<CERT_SUBJ_L>",
+    "subj_o": "<CERT_SUBJ_O>",
+    "subj_ou": "<CERT_SUBJ_OU>",
+    "subj_cn": "<CERT_SUBJ_CN>",
+    "subj_email": "<CERT_SUBJ_EMAIL>",
+    "server_email": "<CERT_SERVER_EMAIL>"
+  },
+  "cube_client": {
+    "default_host": "http://127.0.0.1:31230",
+    "default_config": "./test_cases.json",
+    "markdown": {
+      "wiki_base_url": "https://en.wikipedia.org/wiki/",
+      "wiki_end_url": "#Hyperlinks_in_wikis"
+    }
+  },
+  "ssh": {
+    "comment": "your_email@example.com",
+    "private_key_path": "~/.ssh/id_rsa",
+    "public_key_path": "/root/.ssh/id_rsa.pub"
+  },
+  "lightnet": {
+    "bench_host": "127.0.0.1",
+    "bench_port": 18080,
+    "bench_threads": 10,
+    "bench_connections": 1000,
+    "bench_duration": "60s"
+  },
+  "wxb": {
+    "local_agent_url": "http://127.0.0.1:8080",
+    "kubelet_url": "https://127.0.0.1:10250/stats/summary",
+    "miniforge_url": "https://mirrors.tuna.tsinghua.edu.cn/github-release/conda-forge/miniforge/Release%2024.9.2-0/Miniforge3-Linux-x86_64.sh",
+    "default_pd": "<DEFAULT_PD>",
+    "base_image": "<DOCKER_REGISTRY>/centos:7.9.2009",
+    "cubenet_image": "<DOCKER_REGISTRY_VPC>/cubenet_base:latest",
+    "cubenet_base_image": "<DOCKER_REGISTRY>/cubenet_base:latest",
+    "control_center_image": "<DOCKER_REGISTRY>/qos-control-center",
+    "p2p_node_image": "<DOCKER_REGISTRY>/p2p_node:chain_similar",
+    "cubenet_12_l2_image": "<DOCKER_REGISTRY>/p2p_node:cubenet_12_l2",
+    "p2p_node_master_image": "<DOCKER_REGISTRY>/p2p_node:1.2.8_master",
+    "chain_similar_image": "<DOCKER_REGISTRY>/p2p_node:chain_similar",
+    "chain_similar_image_v266": "<DOCKER_REGISTRY>/p2p_node:chain_similar_v2.6.6",
+    "aliyun_chain_similar_image_v266": "<DOCKER_REGISTRY_VPC>/p2p_node:chain_similar_v2.6.6",
+    "default_repo_url": "<DOCKER_REGISTRY>",
+    "aliyun_repo_url": "<DOCKER_REGISTRY_ALIYUN>",
+    "cadvisor_image": "<DOCKER_REGISTRY>/cadvisor:v0.46.02",
+    "wxb_bnt_version": "<WXB_BNT_VERSION>",
+    "domain_key_pd": "<DOMAIN_KEY_PD>"
+  }
+}
